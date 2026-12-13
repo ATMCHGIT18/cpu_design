@@ -14,7 +14,12 @@ Functional Requirements
 */
 
 // For 16bit instruction and 8bit registery
-module instruction_decoder #(parameter WIDTH =16,parameter NUMS_OPS = 4,parameter REGISTER_WIDTH=8,parameter REGISTER_ADDR = 3)(
+module instruction_decoder #(
+	parameter WIDTH =16,
+	parameter NUMS_OPS = 4,
+	parameter REGISTER_WIDTH=8,
+	parameter REGISTER_ADDR = 3
+	)(
     input wire [WIDTH-1:0] instr,
     input wire alu_zero,           								// Zero flag coming from the ALU
     output wire [NUMS_OPS-1:0] alu_op,      					// Operation code sent to the ALU
