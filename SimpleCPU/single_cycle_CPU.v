@@ -1,4 +1,3 @@
-`timescale 1ns / 1ps
 `include "pc_final.v"
 `include "alu.v"
 `include "register.v"

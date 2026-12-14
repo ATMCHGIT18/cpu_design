@@ -2,7 +2,6 @@
 `include "single_cycle_CPU.v"
 
 module cpu_tb;
-
     // 1. Testbench signals
     reg clk;
     reg reset;
@@ -17,8 +16,7 @@ module cpu_tb;
         .alu_debug(alu_debug)
     );
 
-    // 3. Generate a 10ns period clock (100 MHz)
-    always #5 clk = ~clk;
+    always #1 clk = ~clk;
 
     // 4. Load program into ROM and run simulation
     initial begin
@@ -34,11 +32,12 @@ module cpu_tb;
                  $time, reset, pc_debug, dut.instr, alu_debug);
 
         // Load a 5-instruction test program into ROM:
-        dut.rom[0] = 16'b1001_001_0_00001010; // LDI R1, 10      (R1 = 10)
-        dut.rom[1] = 16'b1001_010_0_00011001; // LDI R2, 25      (R2 = 25)
-        dut.rom[2] = 16'b0000_011_001_010_000; // ADD R3, R1, R2  (R3 = 10 + 25 = 35)
-        dut.rom[3] = 16'b0001_100_011_001_000; // SUB R4, R3, R1  (R4 = 35 - 10 = 25)
-        dut.rom[4] = 16'b1010_0000_00000010; // JMP 2           (Jump back to address 2)
+        dut.rom[0] = 16'b1001_001_0_00001010;   // LDI R1, 10      (R1 = 10)
+        dut.rom[1] = 16'b1001_010_0_00011001;   // LDI R2, 25      (R2 = 25)
+        dut.rom[2] = 16'b0000_011_001_010_000;  // ADD R3, R1, R2  (R3 = 10 + 25 = 35)
+        dut.rom[3] = 16'b1001_110_0_01001011;   // LDI R6, 75      (R6 = 75)
+        dut.rom[4] = 16'b0001_101_011_001_000;  // SUB R5, R3, R1  (R4 = 35 - 10 = 25)
+        dut.rom[5] = 16'b1010_0000_00000010;    // JMP 2           (Jump back to address 2)
 
         // Initialize signals and pulse reset
         clk = 0;
