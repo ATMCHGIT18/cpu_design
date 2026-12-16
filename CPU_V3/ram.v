@@ -9,7 +9,6 @@ Functional Requirements
 	• Else if mem_write_en is 1:
 		• Memory-Mapped Print Port: If addr == {ADDR_WIDTH{1'b1}} (address 255), print the value to the console using $display("CPU OUTPUT: %0d (0x%0h)", write_data, write_data); (you can also store it in ram[addr]).
 		• Normal RAM Write: Write write_data into ram[addr].
-
 */
 
 module data_memory #(
