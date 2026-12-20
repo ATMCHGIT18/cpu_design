@@ -26,7 +26,7 @@ Rather than jumping straight to a monolithic processor, this repository document
   * **Instruction ROM:** `256 × 16-bit` (`512 Bytes`)
   * **Data Memory (Dual-Port RAM):** `256 × 16-bit` (`512 Bytes`) with dedicated MMIO peripheral mapping
   * **NPU Weight ROM:** `4,096 × 16-bit` (`8 KB`) signed fixed-point weight storage
-* **Toolchain:** Custom two-pass Python assembler (`asm.py`) supporting symbolic labels, comments, hex generation (`$readmemh`), and full 16-bit ISA encoding
+* **Toolchain:** Custom two-pass Python assembler (`assembler.py`) supporting symbolic labels, comments, hex generation (`$readmemh`), and full 16-bit ISA encoding
 
 ---
 
