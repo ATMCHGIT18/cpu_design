@@ -14,7 +14,7 @@ Rather than jumping straight to a monolithic processor, this repository document
 | **[`v2/`](./v2)** | `cpu_v2` | 16-bit | Status Flag Register (`Z`, `N`), 512 B Data RAM (`LOAD`/`STORE`), MMIO console print port (`255`), 3-way write-back MUX | Two-pass Python Assembler (`asm.py`) + 20-term Fibonacci generator |
 | **[`v3/`](./v3)** | `cpu_v3` | 16-bit | 16-level Hardware Call Stack (`CALL`/`RET`), 8×8 MMIO ASCII framebuffer (`128..191`), keyboard input (`253`) | Interactive *Space Dodger* ASCII game running on bare metal |
 | **[`v4/`](./v4)** | `cpu_v4` | 16-bit + 32-bit Acc | Dual-port Data RAM, signed `16×16 -> 32-bit` MAC unit, FSM-controlled NPU (`4K × 16-bit` Weight ROM, MMIO `248..252`) | Hardware-accelerated signed fixed-point neural network dot-product inference |
-
+| **[`docs/`](./docs)** | `docs` | Documentations and my research paths for this project. |
 ---
 
 ## System Specifications (`cpu_v4` SoC)
