@@ -17,7 +17,9 @@ module game_tb;
     );
 
     always #5 clk = ~clk;
+
     integer k;
+
     initial begin
     	for (k = 0; k < 256; k = k + 1) dut.rom[k] = 16'hF400;
         $readmemh("game.hex", dut.rom);

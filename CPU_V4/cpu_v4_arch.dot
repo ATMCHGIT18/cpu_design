@@ -1,0 +1,101 @@
+digraph cpu_v4_architecture {
+    rankdir=LR;
+    splines=ortho;
+    nodesep=0.55;
+    ranksep=0.95;
+    fontname="Helvetica";
+    bgcolor="white";
+
+    node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, margin="0.18,0.12"];
+    edge [fontname="Helvetica", fontsize=9, color="#34495E"];
+
+    // ---------------------------------------------------------
+    // 1. CPU Core Sequential Blocks (Blue)
+    // ---------------------------------------------------------
+    node [fillcolor="#D6EAF8", color="#2E86C1", penwidth=2];
+    pc      [label="Program Counter (PC)\n[8-bit Clocked]"];
+    stack   [label="Call Stack\n(DEPTH=16, PTR=4)\n[Clocked]"];
+    regfile [label="Register File\n(8 x 16-bit: R0-R7)\n[Clocked]"];
+    flags   [label="Flag Register\n(zero_flag, neg_flag)\n[Clocked]"];
+
+    // ---------------------------------------------------------
+    // 2. CPU Core Combinational Blocks (Teal)
+    // ---------------------------------------------------------
+    node [fillcolor="#D1F2EB", color="#148F77", penwidth=1.5];
+    rom     [label="Instruction ROM\n(256 x 16-bit)"];
+    dec     [label="Instruction Decoder\n(Bit Slicing & Control)"];
+    alu     [label="Simple ALU\n(16-bit Signed/Unsigned)"];
+    wb_mux  [label="3-Way Write-Back MUX\n(00:ALU, 01:IMM, 10:MEM/NPU)"];
+
+    // ---------------------------------------------------------
+    // 3. Memory & External I/O Blocks (Orange / Peach)
+    // ---------------------------------------------------------
+    node [fillcolor="#FDEBD0", color="#CA6F1E", penwidth=1.8];
+    ram     [label="Dual-Port Data RAM\n(256 x 16-bit = 512 B)\n+ Screen (254) & Print (255)"];
+    kbd     [label="Keyboard Input\n(key_in [15:0] -> Addr 253)"];
+
+    // ---------------------------------------------------------
+    // 4. NPU AI Co-Processor Subsystem (Purple)
+    // ---------------------------------------------------------
+    subgraph cluster_npu {
+        label="NPU AI Accelerator Subsystem (MMIO 248..252)";
+        style="rounded,dashed";
+        color="#8E44AD";
+        fontcolor="#6C3483";
+        fontsize=12;
+        penwidth=1.8;
+
+        node [fillcolor="#EBDEF0", color="#8E44AD", penwidth=1.8];
+        npu_ctrl [label="NPU FSM Controller\n(S_IDLE / S_RUN)\n+ MMIO Regs (248..252)"];
+        w_rom    [label="Weight ROM\n(4096 x 16-bit Signed)\n[weights.hex]"];
+        mac      [label="Signed MAC Unit\n(16x16 -> 32-bit Acc)\n+ Barrel Shifter (>>>)"];
+    }
+
+    // ---------------------------------------------------------
+    // Control & Instruction Fetch Wiring
+    // ---------------------------------------------------------
+    pc -> rom [label=" pc_out [7:0]"];
+    pc -> stack [label=" pc_out + 1"];
+    rom -> dec [label=" instr [15:0]"];
+
+    dec -> regfile [label=" rs1, rs2, rd, reg_write_en"];
+    dec -> alu [label=" alu_op [3:0]"];
+    dec -> flags [label=" flag_write_en"];
+    dec -> stack [label=" call_en, ret_en"];
+    dec -> ram [label=" mem_write_en"];
+    dec -> npu_ctrl [label=" mem_write_en\n (addr 248..252)"];
+    dec -> wb_mux [label=" imm, write_back_sel"];
+    dec -> pc [label=" jump_en, call_en,\n ret_en, imm"];
+
+    stack -> pc [label=" stack_top_addr [7:0]"];
+
+    // ---------------------------------------------------------
+    // Data Path & Flag Wiring
+    // ---------------------------------------------------------
+    regfile -> alu [label=" read_data1, read_data2 [15:0]"];
+    regfile -> ram [label=" addr=read_data1[7:0]\n data=read_data2[15:0]"];
+    regfile -> npu_ctrl [label=" MMIO config data\n (read_data1, read_data2)"];
+
+    alu -> flags [label=" alu_zero, alu_neg"];
+    alu -> wb_mux [label=" alu_result [15:0]"];
+    flags -> dec [label=" zero_flag"];
+
+    kbd -> ram [label=" key_in (addr 253)"];
+    ram -> wb_mux [label=" mem_read_data [15:0]"];
+
+    // ---------------------------------------------------------
+    // NPU Dual-Port DMA & MAC Wiring
+    // ---------------------------------------------------------
+    npu_ctrl -> ram [label=" npu_ram_addr [7:0]"];
+    ram -> mac [label=" npu_ram_data [15:0]\n (Activation a)"];
+    npu_ctrl -> w_rom [label=" w_base_addr + idx"];
+    w_rom -> mac [label=" current_weight [15:0]\n (Weight b)"];
+    npu_ctrl -> mac [label=" clear_acc, mac_en,\n shift_amt"];
+    mac -> npu_ctrl [label=" result_out [15:0]"];
+    npu_ctrl -> wb_mux [label=" npu_busy (251),\n npu_result_out (252)"];
+
+    // ---------------------------------------------------------
+    // Write-Back Loop
+    // ---------------------------------------------------------
+    wb_mux -> regfile [label=" reg_write_data [15:0]"];
+}
