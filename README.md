@@ -78,8 +78,3 @@ All instructions are fixed-width **16-bit words (`[15:0]`)** decoded in a single
 ```bash
 sudo apt update && sudo apt install iverilog gtkwave graphviz python3
 ```
-
-### Generate Architecture Schematic
-```bash
-dot -Tpng -Gdpi=300 cpu_v4_arch.dot -o cpu_v4_arch.png
-```
