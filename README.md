@@ -79,14 +79,6 @@ All instructions are fixed-width **16-bit words (`[15:0]`)** decoded in a single
 sudo apt update && sudo apt install iverilog gtkwave graphviz python3
 ```
 
-### Assemble & Simulate `cpu_v4` (NPU Inference Test)
-```bash
-cd v4
-python3 asm.py npu_test.asm npu_test.hex
-iverilog -o npu_sim npu_tb.v
-vvp npu_sim
-```
-
 ### Generate Architecture Schematic
 ```bash
 dot -Tpng -Gdpi=300 cpu_v4_arch.dot -o cpu_v4_arch.png
